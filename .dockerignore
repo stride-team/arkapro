@@ -1,0 +1,14 @@
+*
+!src
+!src/**
+!dist
+dist/*
+!dist/assets
+!dist/assets/**
+!check.mjs
+!review
+review/*
+!review/check.test.mjs
+!deploy
+deploy/*
+!deploy/nginx.conf
