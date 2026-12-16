@@ -2549,3 +2549,11 @@ header:focus {
     font-size: 1.85rem;
   }
 }
+
+/* A horizontal gesture advances the scene. Keep vertical page scroll and zoom. */
+.hero, .lightbox, .lightbox-content {
+  touch-action: pan-y pinch-zoom;
+}
+html:has(.lightbox[open]) {
+  overscroll-behavior-x: contain;
+}
