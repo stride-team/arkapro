@@ -1381,31 +1381,6 @@ footer {
   html {
     scroll-behavior: smooth;
   }
-  @view-transition {
-    navigation: auto;
-  }
-  ::view-transition-new(root) {
-    animation: page 0.53s var(--ease);
-  }
-  ::view-transition-old(root) {
-    animation: exit 0.55s var(--ease);
-  }
-  @keyframes page {
-    from {
-      opacity: 0.04;
-      transform: translateY(4vh);
-    }
-    to {
-      opacity: 1;
-      transform: none;
-    }
-  }
-  @keyframes exit {
-    to {
-      opacity: 0;
-      transform: translateY(-3vh);
-    }
-  }
 }
 @media (min-width: 1800px) {
   .hero-inner {
