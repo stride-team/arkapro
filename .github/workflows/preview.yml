@@ -1,0 +1,63 @@
+name: ARKA PRO preview
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+concurrency:
+  group: arkapro-preview
+  cancel-in-progress: false
+jobs:
+  preview:
+    if: github.repository == 'stride-team/arkapro' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build and validate all pages
+        env:
+          PUBLIC_SITE_URL: https://arkapro.stride.kg
+        run: |
+          node src/build.mjs
+          node check.mjs
+          node --test review/check.test.mjs
+          for file in dist/assets/*.js; do node --check "$file"; done
+      - name: Publish the static files to Stride
+        env:
+          HOST: ${{ secrets.DEPLOY_HOST }}
+          LOGIN: ${{ secrets.DEPLOY_USER }}
+          KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$HOST" && test -n "$LOGIN" && test -n "$KEY" || exit 1
+          umask 077
+          work=$(mktemp -d)
+          trap 'rm -f "$work/key"' EXIT
+          printf '%s\n' "$KEY" | tr -d '\r' > "$work/key"
+          unset KEY
+          ssh-keyscan -T 10 -t ed25519 "$HOST" 2>/dev/null > "$work/hosts"
+          ssh-keygen -lf "$work/hosts" | grep -qF 'SHA256:ZXQUtCXo9E7licRwIcMt7Z43jwnVGXoMRnOyieJWm0I'
+          remote() {
+            ssh -o ConnectTimeout=15 -o IdentitiesOnly=yes -o BatchMode=yes \
+              -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$work/hosts" \
+              -i "$work/key" "$LOGIN@$HOST" "$@"
+          }
+          stage=$(remote 'mktemp -d /tmp/arkapro.XXXXXXXX')
+          [[ "$stage" =~ ^/tmp/arkapro\.[a-zA-Z0-9]{8}$ ]]
+          tar -czf - dist deploy | remote "tar xzf - -C '$stage'"
+          remote "cd '$stage' && bash deploy/install.sh '$GITHUB_SHA'"
+          remote "rm -r -- '$stage'"
+      - name: Verify HTTPS and the deployed content
+        run: |
+          url=https://arkapro.stride.kg
+          curl -fsSL --max-time 12 --retry 14 --retry-delay 5 --retry-all-errors "$url/" -o "$RUNNER_TEMP/home.html"
+          cmp dist/index.html "$RUNNER_TEMP/home.html"
+          curl -fsS "$url/ky/razmery/" | cmp dist/ky/razmery/index.html -

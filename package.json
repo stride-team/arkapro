@@ -1,0 +1,11 @@
+{
+  "name": "arkapro",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "build": "node src/build.mjs",
+    "test": "node check.mjs && node --test review/check.test.mjs",
+    "standalone": "node standalone.mjs"
+  }
+}

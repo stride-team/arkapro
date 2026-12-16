@@ -1,0 +1,14 @@
+.work/
+.env*
+node_modules/
+__pycache__/
+dist/**
+!dist/assets/
+!dist/assets/**
+ARKA-PRO*.html
+*.zip
+review/results/
+*.log
+*.pem
+*.key
+.DS_Store

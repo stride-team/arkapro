@@ -1,0 +1,124 @@
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { pages, routes, pathFor, noindex, origin } from './site.mjs';
+
+function write(path, data) {
+  const file = new URL('../dist' + path, import.meta.url);
+  mkdirSync(new URL('.', file), { recursive: true });
+  writeFileSync(file, data.trim() + '\n');
+}
+const escape = (value) => value.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;');
+const brand = {
+  '@type': 'Organization',
+  '@id': origin + '/#brand',
+  name: 'ARKA PRO',
+  url: origin + '/',
+  logo: origin + '/assets/mark.svg',
+  email: 'begmatov111@mail.ru',
+  telephone: ['+996508832222', '+996774832222'],
+  sameAs: ['https://www.instagram.com/arkapro.kg/'],
+};
+const graphFor = ({ lang, name, path, meta }) => {
+  const graph = [
+    brand,
+    {
+      '@type': 'WebPage',
+      '@id': origin + path + '#page',
+      url: origin + path,
+      name: meta.title,
+      description: meta.description,
+      inLanguage: lang,
+      publisher: { '@id': brand['@id'] },
+    },
+  ];
+  if (name !== 'home') {
+    const crumbs = ['home', ...(meta.service ? ['angary'] : []), name];
+    graph.push({
+      '@type': 'BreadcrumbList',
+      itemListElement: crumbs.map((slug, index) => ({
+        '@type': 'ListItem',
+        position: index + 1,
+        name: pages[slug][lang].label || (lang === 'ru' ? 'Главная' : 'Башкы бет'),
+        item: origin + pathFor(lang, slug),
+      })),
+    });
+  }
+  if (meta.service)
+    graph.push({
+      '@type': 'Service',
+      name: meta.service,
+      provider: { '@id': brand['@id'] },
+      areaServed: 'KG',
+      description: meta.description,
+      url: origin + path,
+    });
+  return JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replaceAll('<', '\\u003c');
+};
+function render(page) {
+  const { lang, name, path, info, meta } = page;
+  const read = (part) => readFileSync(new URL(`./${lang}/${part}.html`, import.meta.url), 'utf8').trim();
+  const same = pathFor(lang, 'razmery');
+  const ru = pathFor('ru', name),
+    ky = pathFor('ky', name);
+  const alternate = lang === 'ru' ? ky : ru;
+  const html = read('pages/' + name);
+  const model = html.includes('{{arch}}');
+  const size = name === 'razmery';
+  const header = read('header')
+    .replace('{{tone}}', meta.service || name === 'home' ? '' : ' solid')
+    .replace('{{other}}', alternate);
+  const main = html
+    .replace('{{arch}}', () =>
+      read('arch').replace('{{archLink}}', read(name === 'tehnologiya' ? 'arch-size' : 'arch-tech')),
+    )
+    .replace('{{call}}', () => read('call'));
+  let body = `${header}\n<main id="main" tabindex="-1">\n${main}\n</main>\n${read('footer')}`;
+  if (meta.service) body = body.replaceAll(`href="${same}"`, `href="${same}?type=${info.id}"`);
+  const title = escape(meta.title),
+    description = escape(meta.description);
+  return `<!doctype html>
+<html lang="${lang}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${title}</title>
+<meta name="description" content="${description}">
+<meta name="theme-color" content="#0b1726">
+${noindex ? '<meta name="robots" content="noindex, nofollow, noarchive">' : ''}
+<link rel="canonical" href="${origin + path}">
+<link rel="alternate" hreflang="ru" href="${origin + ru}">
+<link rel="alternate" hreflang="ky" href="${origin + ky}">
+<link rel="alternate" hreflang="x-default" href="${origin + ru}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ARKA PRO">
+<meta property="og:locale" content="${lang === 'ky' ? 'ky_KG' : 'ru_KG'}">
+<meta property="og:url" content="${origin + path}">
+<meta property="og:title" content="${title}">
+<meta property="og:description" content="${description}">
+<meta property="og:image" content="${origin}/assets/${info.image}">
+<link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/site.css">
+${size ? '<link rel="stylesheet" href="/assets/selector.css">' : ''}
+<script type="application/ld+json">${graphFor(page)}</script>
+<script defer src="/assets/site.js"></script>
+${model ? '<script defer src="/assets/arch.js"></script>' : ''}
+${size ? '<script defer src="/assets/selector.js"></script>' : ''}
+</head>
+<body class="route-${info.id}" data-route="${info.id}">
+${body}
+</body>
+</html>`;
+}
+for (const page of routes) write(page.path + 'index.html', render(page));
+write(
+  '/sitemap.xml',
+  `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${routes.map(({ path }) => `  <url><loc>${origin + path}</loc></url>`).join('\n')}
+</urlset>`,
+);
+write(
+  '/robots.txt',
+  noindex ? 'User-agent: *\nDisallow: /' : `User-agent: *\nAllow: /\nSitemap: ${origin}/sitemap.xml`,
+);
+console.log('Built', routes.length, 'pages for', origin, noindex ? '(preview, noindex)' : '(indexable)');
