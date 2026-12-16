@@ -1,11 +1,11 @@
 .sz-atelier {
-  --sz-ink: #171b20;
-  --sz-accent: #ff572b;
-  --sz-line: #d7dce1;
-  --sz-muted: #5e6a76;
+  --sz-ink: var(--ink);
+  --sz-accent: var(--accent);
+  --sz-line: var(--line);
+  --sz-muted: var(--muted);
   box-sizing: border-box;
   color: var(--sz-ink);
-  background: #f6f6f3;
+  background: var(--paper);
   padding: 88px clamp(20px, 5vw, 80px);
   font: inherit;
   scroll-margin-top: 30px;
@@ -76,7 +76,21 @@
   color: var(--sz-muted);
 }
 .sz-model-name {
-  font-size: 16px;
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  font-weight: 540;
+  font-size: clamp(16px, 1.4vw, 24px);
+  letter-spacing: -0.025em;
+}
+.sz-model-name:before {
+  content: '';
+  display: block;
+  height: 0.45em;
+  width: 0.45em;
+  flex: none;
+  border-radius: 50%;
+  background: var(--sz-accent);
 }
 .sz-scene {
   position: relative;
@@ -91,7 +105,7 @@
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: radial-gradient(ellipse at center, transparent 35%, #f6f6f3 90%);
+  background: radial-gradient(ellipse at center, transparent 35%, var(--paper) 90%);
 }
 .sz-svg {
   display: block;
@@ -140,7 +154,7 @@
 }
 .sz-type {
   border: 0;
-  background: #f6f6f3;
+  background: var(--paper);
   padding: 13px 10px;
   font: inherit;
   font-size: 16px;
@@ -153,6 +167,7 @@
 .sz-type[aria-pressed='true'] {
   background: var(--sz-ink);
   color: white;
+  box-shadow: inset 0 -3px var(--sz-accent);
 }
 .sz-type:hover {
   background: #e5e9ed;
@@ -164,13 +179,13 @@
   margin-top: 28px;
 }
 .sz-presets {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 7px;
   margin-bottom: 18px;
-  flex-wrap: wrap;
 }
 .sz-preset {
-  padding: 8px 10px;
+  padding: 8px 3px;
   border: 1px solid var(--sz-line);
   background: transparent;
   font: inherit;
@@ -180,7 +195,8 @@
 }
 .sz-preset[aria-pressed='true'] {
   border-color: var(--sz-accent);
-  color: #c43a15;
+  font-weight: 550;
+  color: var(--accent-ink);
   background: #ff572b08;
 }
 .sz-preset:hover {
@@ -250,14 +266,15 @@
   font-size: 14px;
 }
 .sz-area-value {
-  font-size: 35px;
-  font-weight: 500;
-  line-height: 1;
-  letter-spacing: -0.055em;
+  font: 535 clamp(34px, 3vw, 56px) / 1.12 var(--display);
+  letter-spacing: -0.028em;
   font-variant-numeric: tabular-nums;
 }
 .sz-area-value small {
-  font-size: 16px;
+  font:
+    510 18px / 1.2 'Golos Text',
+    sans-serif;
+  margin-inline-start: 0.15em;
   letter-spacing: -0.03em;
 }
 .sz-contact {
@@ -326,7 +343,7 @@
   max-height: 90vh;
   overflow: auto;
   padding: 28px;
-  background: #f6f6f3;
+  background: var(--paper);
   border: 1px solid var(--sz-line);
   color: var(--sz-ink);
   font: inherit;
@@ -355,8 +372,9 @@
   line-height: 1;
 }
 .sz-review-title {
-  font-size: 38px;
-  letter-spacing: -0.05em;
+  font: 540 clamp(32px, 3.2vw, 48px)/1.12 var(--display);
+  text-transform: uppercase;
+  letter-spacing: -0.03em;
   margin: 20px 0 10px;
   font-weight: 500;
 }
@@ -410,15 +428,17 @@
   fill-opacity: 0.8;
 }
 .sz-svg .sz-measure {
-  stroke: #ff572b;
-  stroke-width: 0.85;
+  stroke: var(--sz-accent);
+  stroke-width: 1.2;
   fill: none;
 }
 .sz-svg .sz-dim-label {
-  font: 14px monospace;
-  fill: #c7441f;
+  font:
+    530 16px 'Golos Text',
+    sans-serif;
+  fill: var(--accent-ink);
   paint-order: stroke;
-  stroke: #f6f6f3;
+  stroke: var(--paper);
   stroke-width: 6px;
   stroke-linejoin: round;
 }
@@ -538,11 +558,8 @@
 .sz-dialog[open] {
   margin: auto;
 }
-.sz-atelier .sz-submit {
-  background: #c43b11;
-}
 .sz-atelier .sz-submit:hover {
-  background: #a62c09;
+  background: #fa773d;
 }
 @media (max-width: 400px) {
   .sz-types {

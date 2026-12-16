@@ -18,7 +18,7 @@ jobs:
           node-version: 22
       - name: Validate the bilingual site
         env:
-          PUBLIC_SITE_URL: https://arkapro.stride.kg
+          PUBLIC_SITE_URL: https://test.stride.kg
         run: |
           node src/build.mjs
           node check.mjs

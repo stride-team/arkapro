@@ -1,3 +1,4 @@
+import { cover } from './cover.mjs';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { pages, routes, pathFor, noindex, origin } from './site.mjs';
 
@@ -67,12 +68,17 @@ function render(page) {
     .replace('{{tone}}', meta.service || name === 'home' ? '' : ' solid')
     .replace('{{other}}', alternate);
   const main = html
+    .replace('{{cover}}', () => cover(lang))
     .replace('{{arch}}', () =>
       read('arch').replace('{{archLink}}', read(name === 'tehnologiya' ? 'arch-size' : 'arch-tech')),
     )
     .replace('{{call}}', () => read('call'));
   let body = `${header}\n<main id="main" tabindex="-1">\n${main}\n</main>\n${read('footer')}`;
   if (meta.service) body = body.replaceAll(`href="${same}"`, `href="${same}?type=${info.id}"`);
+  body = body.replaceAll(
+    `href="${path}" class="u-link"`,
+    `href="${path}" aria-current="page" class="u-link"`,
+  );
   const title = escape(meta.title),
     description = escape(meta.description);
   return `<!doctype html>
@@ -82,7 +88,7 @@ function render(page) {
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${title}</title>
 <meta name="description" content="${description}">
-<meta name="theme-color" content="#0b1726">
+<meta name="theme-color" content="#e0e7ec">
 ${noindex ? '<meta name="robots" content="noindex, nofollow, noarchive">' : ''}
 <link rel="canonical" href="${origin + path}">
 <link rel="alternate" hreflang="ru" href="${origin + ru}">
@@ -96,8 +102,10 @@ ${noindex ? '<meta name="robots" content="noindex, nofollow, noarchive">' : ''}
 <meta property="og:description" content="${description}">
 <meta property="og:image" content="${origin}/assets/${info.image}">
 <link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
-<link rel="preload" href="/assets/fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/golostext.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/oswald.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/site.css">
+${name === 'home' ? '<link rel="stylesheet" href="/assets/cover.css">' : ''}
 ${size ? '<link rel="stylesheet" href="/assets/selector.css">' : ''}
 <script type="application/ld+json">${graphFor(page)}</script>
 <script defer src="/assets/site.js"></script>
