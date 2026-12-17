@@ -7,6 +7,7 @@ const pages = loadPages();
 check(pages);
 const types = {
   '.woff2': 'font/woff2',
+  '.webp': 'image/webp',
   '.jpg': 'image/jpeg',
   '.svg': 'image/svg+xml',
   '.js': 'text/javascript',
@@ -105,12 +106,6 @@ const file = `<!doctype html>
 <style>body,html,iframe{border:0;padding:0;margin:0;width:100%;height:100%;overflow:hidden;background:#0b1726}iframe{display:block;height:100dvh}</style>
 </head><body><iframe title="ARKA PRO" allow="fullscreen"></iframe>
 <script>(${preview})(...${data});</script></body></html>`;
-writeFileSync('ARKA-PRO.html', file);
-console.log(
-  'ARKA-PRO.html',
-  pages.size,
-  'pages,',
-  Object.keys(assets).length,
-  'embedded files. Snapshot',
-  hash,
-);
+const outputPath = process.env.STANDALONE_FILE || 'ARKA-PRO.html';
+writeFileSync(outputPath, file);
+console.log(outputPath, pages.size, 'pages,', Object.keys(assets).length, 'embedded files. Snapshot', hash);

@@ -1,12 +1,13 @@
 """End-to-end review using a temporary Chrome profile. No WhatsApp navigation."""
 from pathlib import Path
+from os import environ
 from playwright.sync_api import sync_playwright, expect
 from urllib.parse import urlsplit, parse_qs
 import sys, json
 
 source = sys.argv[1] if len(sys.argv)>1 else "http://127.0.0.1:8139"
 offline = source == "offline"
-url = Path("ARKA-PRO.html").resolve().as_uri()+"#" if offline else source.rstrip("/")
+url = Path(environ.get("STANDALONE_FILE","ARKA-PRO.html")).resolve().as_uri()+"#" if offline else source.rstrip("/")
 out = Path("review/results")/("offline" if offline else urlsplit(source).hostname)
 out.mkdir(parents=True,exist_ok=True)
 routes = json.loads(Path("src/routes.json").read_text(encoding="utf-8"))
@@ -134,12 +135,24 @@ with sync_playwright() as p:
     expect(root.locator('#panel')).to_contain_text("Портфолио")
     page.keyboard.press('Escape')
     expect(root.locator('.hamb')).to_be_focused()
+    root.locator('.reveal').click()
+    expect(root.locator('.reveal')).to_have_attribute('aria-pressed','true')
+    root.locator('.reveal').press('Escape')
+    expect(root.locator('.reveal')).to_have_attribute('aria-pressed','false')
+    root.locator('.reveal').click()
     root.locator('.next').click()
     expect(root.locator('#num')).to_have_text('02')
+    expect(root.locator('.reveal')).to_be_hidden()
+    expect(root.locator('.scene-link:visible')).to_have_attribute('href','/sport/')
+    expect(root.locator('.main-action')).to_have_attribute('href','/razmery/?type=sport')
     root.locator('.next').press('ArrowRight')
     expect(root.locator('#num')).to_have_text('03')
     swipe(page,300,50,500)
     expect(root.locator('#num')).to_have_text('04')
+    expect(root.locator('.scene-link:visible')).to_have_attribute('href','/selhoztehnika/')
+    root.locator('.next').click()
+    expect(root.locator('.reveal')).to_be_visible()
+    expect(root.locator('.reveal')).to_have_attribute('aria-pressed','false')
     root.locator('.how').click()
     expect(root.locator('canvas')).to_be_in_viewport()
     expect(root.locator('[data-rotate]')).to_be_hidden()
