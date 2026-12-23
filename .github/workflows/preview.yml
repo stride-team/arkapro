@@ -31,7 +31,12 @@ jobs:
           docker build -t arkapro .
           docker run -d -p 127.0.0.1:8010:3000 --name preview arkapro
           url=http://127.0.0.1:8010
-          curl -fsS --retry 5 --retry-connrefused -H 'Host: arkaprokg.com' "$url/" | cmp dist/index.html -
+          if ! curl -fsS --retry 5 --retry-all-errors --retry-delay 1 --max-time 5 \
+              -H 'Host: arkaprokg.com' "$url/" -o "$RUNNER_TEMP/public-home"; then
+            docker logs preview
+            exit 1
+          fi
+          cmp dist/index.html "$RUNNER_TEMP/public-home"
           curl -fsS "$url/ky/razmery/" | cmp dist/ky/razmery/index.html -
           curl -fsSI "$url/galereya/" -o "$RUNNER_TEMP/public-headers"
           if grep -qi '^X-Robots-Tag:.*noindex' "$RUNNER_TEMP/public-headers"; then
