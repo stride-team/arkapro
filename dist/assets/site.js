@@ -117,8 +117,8 @@
       hero.classList.toggle('with-section', on);
       live.textContent = on
         ? document.documentElement.lang === 'ky'
-          ? 'Мамычасыз аралык. Ангардын схемалык кесилиши.'
-          : 'Схематичный разрез ангара. Пролёт без колонн.'
+          ? 'Ангардын кесилиши. Өзүн көтөрүп турган арканын ичинде мамыча да, ферма да жок.'
+          : 'Разрез ангара. Самонесущий свод без внутренних колонн и ферм.'
         : thumbs[0].dataset.desc;
     }
     button.onclick = () => section(!hero.classList.contains('with-section'));

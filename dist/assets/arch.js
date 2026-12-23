@@ -32,7 +32,7 @@
       lastY = 0;
     var phase = 0,
       cut = 0,
-      tall = 0,
+      endWallOpacity = 0,
       intro = reduce.matches ? 1 : 0;
     var dirty = true,
       fit = 1,
@@ -48,7 +48,7 @@
       var cy = Math.cos(yaw),
         sy = Math.sin(yaw);
       var cp = Math.cos(pitch),
-        sp = Math.sin(pitch);
+        sp = -Math.sin(pitch);
       var xx = x * cy + z * sy;
       var zz = z * cy - x * sy;
       var yy = y - 0.92;
@@ -62,7 +62,7 @@
       return point;
     }
     function roof(t, z) {
-      return [Math.cos(t) * radius, Math.sin(t) * radius + tall * 0.48, z];
+      return [Math.cos(t) * radius, Math.sin(t) * radius, z];
     }
     function path(points, stroke, alpha, lineWidth, fill, closed) {
       if (!points.length) return;
@@ -93,32 +93,77 @@
         end = to == null ? Math.PI : to;
       for (var j = 0; j <= 64; j++) points.push(roof(start + ((end - start) * j) / 64, z));
       path(points, color, alpha, lw);
-      if (tall > 0.001) {
-        line([radius, 0, z], roof(0, z), color, alpha, lw);
-        line([-radius, 0, z], roof(Math.PI, z), color, alpha, lw);
-      }
     }
-    function pallet(x, z) {
-      var w = 0.46,
-        l = 0.63,
-        h = 0.33,
-        y = 0.065;
-      var a = [x - w / 2, y, z - l / 2],
-        b = [x + w / 2, y, z - l / 2];
-      var c = [x + w / 2, y, z + l / 2],
-        d = [x - w / 2, y, z + l / 2];
-      var A = [a[0], h, a[2]],
-        B = [b[0], h, b[2]],
-        C = [c[0], h, c[2]],
-        D = [d[0], h, d[2]];
-      path([A, B, C, D], '#b9c9d5', 0.25 * cut, 0.6, '#294052', true);
-      path([a, b, B, A], '#d0d9dc', 0.32 * cut, 0.6, '#233548', true);
-      path([b, c, C, B], '#d0d9dc', 0.23 * cut, 0.6, '#182b3b', true);
-      for (var i = 1; i < 4; i++) {
-        var z2 = z - l / 2 + (i * l) / 4;
-        line([x - w / 2, h + 0.003, z2], [x + w / 2, h + 0.003, z2], '#d5dedf', 0.27 * cut, 0.55);
+    function drawShell(front, end, startAngle) {
+      var strips = [],
+        segments = 40,
+        panels = 34;
+      for (var k = 0; k < segments; k++) {
+        var t1 = startAngle + ((Math.PI - startAngle) * k) / segments;
+        var t2 = startAngle + ((Math.PI - startAngle) * (k + 1)) / segments;
+        var mid = (t1 + t2) / 2;
+        var surface = roof(mid, (front + end) / 2);
+        var light = Math.max(0, Math.cos(mid - 1.08));
+        var tone = Math.round(38 + 68 * light);
+        strips.push({
+          start: t1,
+          end: t2,
+          color: 'rgb(' + tone + ',' + (tone + 15) + ',' + (tone + 24) + ')',
+          depth: project(surface[0], surface[1], surface[2], true).z,
+        });
       }
-      line([x, y, z - l / 2], [x, h, z - l / 2], '#ff642f', 0.4 * cut, 0.8);
+      strips.sort(function (a, b) {
+        return b.depth - a.depth;
+      });
+      strips.forEach(function (strip) {
+        var a = strip.start,
+          b = strip.end;
+        path([roof(a, front), roof(b, front), roof(b, end), roof(a, end)], strip.color, 1, 0.8, strip.color, true);
+
+        // Panel seams follow the steel surface and end at the cut.
+        ctx.beginPath();
+        for (var j = 1; j < panels; j++) {
+          var seam = front + (j * length) / panels;
+          if (seam >= end) break;
+          var start = project(Math.cos(a) * radius, Math.sin(a) * radius, seam);
+          var finish = project(Math.cos(b) * radius, Math.sin(b) * radius, seam);
+          ctx.moveTo(start.x, start.y);
+          ctx.lineTo(finish.x, finish.y);
+        }
+        ctx.strokeStyle = '#d3e1e4';
+        ctx.globalAlpha = 0.24;
+        ctx.lineWidth = 0.65;
+        ctx.stroke();
+      });
+    }
+    function drawEndWall(front, silver) {
+      var face = [];
+      for (var i = 0; i <= 64; i++) face.push(roof((i * Math.PI) / 64, front));
+      path(face, null, endWallOpacity, 0, '#253640', true);
+      for (var x = -1.43; x <= 1.43; x += 0.07) {
+        var top = Math.sqrt(radius * radius - x * x);
+        line([x, 0, front - 0.002], [x, top, front - 0.002], silver, 0.13 * endWallOpacity, 0.6);
+      }
+
+      var halfWidth = 0.74,
+        doorHeight = 1.16,
+        doorDepth = front - 0.012;
+      path(
+        [
+          [-halfWidth, 0.012, doorDepth],
+          [halfWidth, 0.012, doorDepth],
+          [halfWidth, doorHeight, doorDepth],
+          [-halfWidth, doorHeight, doorDepth],
+        ],
+        '#de784f',
+        endWallOpacity,
+        0.9,
+        '#8d472f',
+        true,
+      );
+      for (var slat = -0.68; slat < halfWidth; slat += 0.085) {
+        line([slat, 0.02, doorDepth], [slat, doorHeight - 0.01, doorDepth], '#ffd4aa', 0.25 * endWallOpacity, 0.55);
+      }
     }
     function draw() {
       ctx.clearRect(0, 0, width, height);
@@ -129,7 +174,7 @@
         maxY = -Infinity;
       for (var z = -length / 2; z <= length / 2 + 0.01; z += length) {
         for (var t = 0; t <= Math.PI + 0.01; t += Math.PI / 24) {
-          var r = project(Math.cos(t) * radius, Math.sin(t) * radius + 0.48, z, true);
+          var r = project(Math.cos(t) * radius, Math.sin(t) * radius, z, true);
           minX = Math.min(minX, r.x);
           maxX = Math.max(maxX, r.x);
           minY = Math.min(minY, r.y);
@@ -146,10 +191,9 @@
       centerY = height * 0.46 - ((minY + maxY) * fit) / 2;
       var front = -length / 2,
         end = front + length * smooth(intro);
-      var silver = '#d7e0df',
-        ivory = '#f5f0e4';
+      var silver = '#d7e0df';
 
-      // The site grid fades toward its perimeter, leaving the structure weightless.
+      // Keep the ground grid and dimension marks behind the shell.
       for (var n = -8; n <= 8; n++) {
         var offset = n * 0.42;
         var fade = 0.065 * (1 - Math.abs(n) / 10);
@@ -170,132 +214,35 @@
         true,
       );
 
-      // Interior stock stays aligned to the building's longitudinal bays.
-      if (cut > 0.005) {
-        [1.36, 0.35, -0.66].forEach(function (zv) {
-          pallet(-0.76, zv);
-          pallet(0.68, zv);
-        });
-      }
-
-      // Sort translucent skin strips in camera space. Corrugations follow every rib.
-      var panels = [],
-        ribs = 33,
-        segments = 34;
-      for (var k = 0; k < segments; k++) {
-        var t1 = (Math.PI * k) / segments,
-          t2 = (Math.PI * (k + 1)) / segments;
-        var mid = (t1 + t2) / 2;
-        var opening = smooth((1.92 - mid) / 0.28) * cut;
-        var opacity = 1 - opening;
-        var p1 = roof(t1, front),
-          p2 = roof(t2, front),
-          p3 = roof(t2, end),
-          p4 = roof(t1, end);
-        panels.push({
-          pts: [p1, p2, p3, p4],
-          depth: project(Math.cos(mid) * radius, Math.sin(mid) * radius, 0, true).z,
-          alpha: opacity * (0.019 + Math.sin(mid) * 0.034),
-        });
-      }
-      panels.sort(function (a, b) {
-        return b.depth - a.depth;
-      });
-      panels.forEach(function (panel) {
-        path(panel.pts, null, panel.alpha, 0, '#e8ece1', true);
-      });
-
-      for (var j = ribs; j >= 0; j--) {
-        var zj = front + (j * length) / ribs;
-        if (zj > end + 0.001) continue;
-        var ribAlpha = j % 4 === 0 ? 0.31 : 0.135;
-        var from = cut * 1.82;
-        arch(zj, ribAlpha, silver, j % 4 === 0 ? 0.82 : 0.55, from, Math.PI);
-        if (cut > 0.001) arch(zj, ribAlpha * (1 - cut), silver, 0.6, 0, from);
-      }
-      for (var q = 0; q <= 10; q++) {
-        var theta = (Math.PI * q) / 10;
-        var remain = 1 - cut * smooth((1.92 - theta) / 0.28);
-        line(
-          roof(theta, front),
-          roof(theta, end),
-          silver,
-          (q === 5 ? 0.36 : 0.13) * remain,
-          q === 5 ? 0.85 : 0.55,
-        );
-      }
-      [-radius, radius].forEach(function (x) {
-        line([x, 0, front], [x, 0, end], ivory, 0.36, 0.75);
-        if (tall > 0.01) line([x, tall * 0.48, front], [x, tall * 0.48, end], ivory, 0.29 * tall, 0.65);
-      });
-      if (intro > 0.005) arch(end, 0.5, silver, 1.0, cut * 1.82, Math.PI);
-
-      // Facade becomes an enclosed end wall with two precisely framed doors.
-      if (tall > 0.005) {
-        var facade = [
-          [-radius, 0, front],
-          [radius, 0, front],
-        ];
-        for (var a = 0; a <= 48; a++) facade.push(roof((a * Math.PI) / 48, front));
-        path(facade, null, 0.09 * tall, 0, ivory, true);
-        for (var seam = -1.4; seam <= 1.41; seam += 0.14) {
-          var top = Math.sqrt(radius * radius - seam * seam) + tall * 0.48;
-          line([seam, 0, front - 0.002], [seam, top, front - 0.002], silver, 0.14 * tall, 0.5);
-        }
-        [-0.64, 0.64].forEach(function (x) {
-          var w = 0.53,
-            h = 1.37;
-          path(
-            [
-              [x - w, 0.01, front - 0.015],
-              [x + w, 0.01, front - 0.015],
-              [x + w, h, front - 0.015],
-              [x - w, h, front - 0.015],
-            ],
-            ivory,
-            0.67 * tall,
-            0.85,
-            '#0b1726',
-            true,
-          );
-          for (var slat = 1; slat < 9; slat++)
-            line(
-              [x - w, (slat * h) / 9, front - 0.02],
-              [x + w, (slat * h) / 9, front - 0.02],
-              silver,
-              0.16 * tall,
-              0.5,
-            );
-          line([x - 0.09, 0.2, front - 0.025], [x + 0.09, 0.2, front - 0.025], '#ff642f', 0.85 * tall, 1.3);
-        });
-      }
-
-      // A warm section line is the only saturated element in the drawing.
-      if (intro > 0.001) {
-        ctx.save();
-        ctx.shadowColor = '#ff642f';
-        ctx.shadowBlur = 7;
-        arch(front - 0.018, 0.95, '#ff642f', 1.7);
-        ctx.restore();
-        line([-radius, 0, front], [radius, 0, front], '#ff642f', 0.4, 0.75);
-      }
-      if (cut > 0.005) {
-        line(roof(1.82, front), roof(1.82, end), '#ff642f', cut * 0.72, 0.95);
-      }
-
-      // Unlabelled dimension witnesses and drafting crosses.
-      var dimZ = front - 0.46;
+      var dimZ = front - 0.46,
+        dimX = -radius - 0.4,
+        ivory = '#f5f0e4';
       line([-radius, 0, dimZ], [radius, 0, dimZ], silver, 0.24, 0.65);
       [-radius, radius].forEach(function (x) {
         line([x, 0, front - 0.12], [x, 0, dimZ - 0.1], silver, 0.2, 0.55);
         line([x - 0.07, 0, dimZ - 0.07], [x + 0.07, 0, dimZ + 0.07], ivory, 0.5, 0.7);
       });
-      var dimX = -radius - 0.4;
       line([dimX, 0, front], [dimX, 0, length / 2], silver, 0.22, 0.6);
       [front, length / 2].forEach(function (zz) {
         line([-radius - 0.1, 0, zz], [dimX - 0.12, 0, zz], silver, 0.22, 0.6);
         line([dimX - 0.065, 0, zz - 0.065], [dimX + 0.065, 0, zz + 0.065], ivory, 0.46, 0.65);
       });
+
+      var sectionAngle = cut * 1.82;
+      if (intro > 0.001) {
+        var facingFront = Math.cos(yaw) >= 0;
+        if (endWallOpacity > 0.005 && !facingFront) drawEndWall(front, silver);
+        drawShell(front, end, sectionAngle);
+
+        if (facingFront) {
+          if (endWallOpacity > 0.005) drawEndWall(front, silver);
+          arch(front, 0.88, '#ff642f', 1.65, sectionAngle, Math.PI);
+        } else {
+          arch(end, 0.42, silver, 0.85, sectionAngle, Math.PI);
+        }
+        if (cut > 0.005) line(roof(sectionAngle, front), roof(sectionAngle, end), '#ff642f', 0.7 * cut, 1);
+      }
+
       ctx.globalAlpha = 1;
     }
 
@@ -316,16 +263,16 @@
       }
       previous = now;
       var moving =
-        Math.abs(cut - (phase === 1 ? 1 : 0)) > 0.001 || Math.abs(tall - (phase === 2 ? 1 : 0)) > 0.001;
+        Math.abs(cut - (phase === 1 ? 1 : 0)) > 0.001 || Math.abs(endWallOpacity - (phase === 2 ? 1 : 0)) > 0.001;
       if (reduce.matches) {
         intro = 1;
         cut = phase === 1 ? 1 : 0;
-        tall = phase === 2 ? 1 : 0;
+        endWallOpacity = phase === 2 ? 1 : 0;
       } else {
         intro = Math.min(1, intro + dt / 2.2);
         var ease = 1 - Math.exp(-dt * 4.5);
         cut += ((phase === 1 ? 1 : 0) - cut) * ease;
-        tall += ((phase === 2 ? 1 : 0) - tall) * ease;
+        endWallOpacity += ((phase === 2 ? 1 : 0) - endWallOpacity) * ease;
         if (!dragging && !paused) {
           elapsed += dt;
           yaw += velocity * dt;

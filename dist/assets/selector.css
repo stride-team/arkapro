@@ -406,14 +406,15 @@
   cursor: pointer;
 }
 .sz-svg .sz-roof {
-  fill: #f6f6f3;
-  fill-opacity: 0.36;
+  fill: #c7d5db;
+  fill-opacity: 0.42;
   stroke: #657a8d;
   stroke-width: 1;
 }
-.sz-svg .sz-rib {
-  stroke: #698096;
+.sz-svg .sz-panel-seam {
+  stroke: #677f91;
   stroke-width: 0.65;
+  stroke-opacity: 0.5;
   fill: none;
 }
 .sz-svg .sz-edge {

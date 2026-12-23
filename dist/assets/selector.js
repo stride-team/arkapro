@@ -150,18 +150,13 @@
         );
       });
     }
-    // Corrugations run across the semicircular section; axial seams reveal volume.
+    // A continuous shell stays translucent so the proposed layout remains visible.
     const front = arc(0),
       back = arc(l);
     s += poly([...front, ...back.slice().reverse()], 'sz-roof', true);
-    for (let i = 1; i <= 44; i++) s += poly(arc((l * i) / 44), 'sz-rib');
-    for (let i = 0; i <= 12; i++) {
-      const a = (i / 12) * Math.PI,
-        x = (w * (1 - Math.cos(a))) / 2,
-        z = (w / 2) * Math.sin(a);
-      s += line(p(x, 0, z), p(x, l, z), 'sz-guideline');
-    }
-    s += poly(front, 'sz-section') + poly(arc(4), 'sz-edge');
+    const panelCount = 32;
+    for (let i = 1; i < panelCount; i++) s += poly(arc((l * i) / panelCount), 'sz-panel-seam');
+    s += poly(front, 'sz-section');
     s += line(p(0, 0), p(0, l)) + line(p(w, 0), p(w, l));
     const d1 = p(0, -48),
       d2 = p(w, -48),

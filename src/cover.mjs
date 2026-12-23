@@ -1,37 +1,32 @@
-// The drawing shares the projection and aspect ratio of the façade in the daylight scene.
-const diagram = (ky) => {
-  const ribs = Array.from({ length: 11 }, (_, i) => {
-    const z = i / 10;
-    return `<use href="#section-rib" transform="translate(${570 * z} ${145 * z}) scale(${1 - 0.21 * z})" />`;
-  }).join('');
-  const courses = Array.from({ length: 17 }, (_, i) => {
-    const x = 756 + i * 48;
-    return `<path d="M${x} 761 l${625 - i * 11} -63" />`;
-  }).join('');
-  return `<svg class="projection" viewBox="0 0 1748 900" preserveAspectRatio="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none">
+// Place the section on the existing façade. The filled surfaces show a continuous steel shell.
+const diagram = (ky) => `<svg class="projection" viewBox="0 0 1748 900" preserveAspectRatio="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none">
   <defs>
-    <path id="section-rib" d="M755 740C779 483 913 177 1136 177C1334 177 1493 450 1526 763"/>
-    <clipPath id="section-edge"><use href="#section-rib"/></clipPath>
-    <pattern id="paper-grid" patternUnits="userSpaceOnUse" width="20" height="20"><path d="M0 20 V0 H20" stroke="#aec9d9" stroke-opacity=".23" stroke-width=".85"/></pattern>
+    <path id="section-outline" d="M755 740C779 483 913 177 1136 177C1334 177 1493 450 1526 763"/>
+    <clipPath id="section-edge"><use href="#section-outline"/></clipPath>
+    <radialGradient id="section-steel" gradientUnits="userSpaceOnUse" cx="1120" cy="228" r="512">
+      <stop stop-color="#637d8b"/><stop offset=".52" stop-color="#39505f"/><stop offset="1" stop-color="#192b37"/>
+    </radialGradient>
+    <linearGradient id="section-void" x2="0" y2="1">
+      <stop stop-color="#142532"/><stop offset="1" stop-color="#223946"/>
+    </linearGradient>
+    <linearGradient id="section-floor" x2="0" y2="1">
+      <stop stop-color="#253b48"/><stop offset="1" stop-color="#11232e"/>
+    </linearGradient>
   </defs>
   <g clip-path="url(#section-edge)">
-    <rect x="730" y="150" width="840" height="620" fill="#0d1b26" fill-opacity=".96"/>
-    <rect x="730" y="150" width="840" height="620" fill="url(#paper-grid)"/>
-    <g stroke="#b6daef" stroke-width="1.6" opacity=".52">${ribs}${courses}
-      <path d="M741 729 1447 690M979 300 1580 310M924 362 1560 365M881 425 1500 421M834 529 1530 498M800 620 1590 566M1127 177 1748 203M750 713 1270 676"/>
-    </g>
-    <g stroke="#ffffff" stroke-width="2" opacity=".8">
-      <path d="M958 744V505L1280 455V753M1280 455L1521 467" stroke-dasharray="8 6"/>
-      <path d="M822 738V650L902 631V740M822 650L875 656L953 638L902 631M875 656V742M822 694L875 700L953 683M953 638V744M1335 755V605L1434 590V754M1335 605L1388 611L1480 595L1434 590M1388 611V755M1335 654L1388 660L1480 644M1335 704L1388 710L1480 692M1480 595V760"/>
-    </g>
-    <path d="M1136 150V781" stroke="#f4eeea" stroke-width="1.5" stroke-dasharray="14 6 3 6" opacity=".6"/>
+    <rect x="730" y="150" width="840" height="640" fill="url(#section-steel)"/>
+    <path d="M981 620C996 545 1057 435 1169 435C1265 435 1328 542 1347 632Z" fill="url(#section-void)"/>
+    <path d="M755 740L981 620L1347 632L1526 763Z" fill="url(#section-floor)"/>
+    <use href="#section-outline" stroke="#e3eef0" stroke-width="22" opacity=".2"/>
   </g>
-  <g stroke="#ff6123" stroke-width="4"><use href="#section-rib"/><path d="M755 740L1526 763"/></g>
-  <g stroke="#fff" stroke-width="1.8"><path d="M790 603V636M1485 603V636M790 620H1485M800 614 790 620 800 626M1475 614 1485 620 1475 626"/></g>
-  <rect x="982" y="592" width="310" height="55" rx="3" fill="#132633"/>
-  <text x="1137" y="629" text-anchor="middle" fill="white" font-size="27" letter-spacing="-.6">${ky ? 'Мамычасыз аралык' : 'Пролёт без колонн'}</text>
+  <use href="#section-outline" stroke="#ff6123" stroke-width="4"/>
+  <path d="M755 740L1526 763" stroke="#ff6123" stroke-width="3"/>
+  <g stroke="#f4f7f8" stroke-width="1.6" opacity=".85">
+    <path d="M808 646V676M1466 646V676M808 661H1466M818 655 808 661 818 667M1456 655 1466 661 1456 667"/>
+  </g>
+  <rect x="962" y="634" width="350" height="54" rx="3" fill="#142633"/>
+  <text x="1137" y="670" text-anchor="middle" fill="#fff" font-size="27" letter-spacing="-.6">${ky ? 'Мамычасыз, фермасыз' : 'Без колонн и ферм'}</text>
   </svg>`;
-};
 const icons = [
   'M3 31V22Q3 7 18 5Q33 7 33 22V31H3ZM18 5H30Q45 7 45 21V28L33 31M26 6Q38 10 39 22V29M11 31V18H25V31M12 22H24M12 25H24',
   'M3 31V23Q3 8 23 5Q43 8 43 23V31H3ZM4 24H42M14 30V24M32 30V24M19 24V15H27V24M21 19H25M23 20V24M10 25L5 30M37 25L42 30',
