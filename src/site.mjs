@@ -13,7 +13,7 @@ export const routes = locales.flatMap((lang) =>
   })),
 );
 export const preview = 'https://arkapro.stride.kg';
-const url = new URL(process.env.PUBLIC_SITE_URL || preview);
+const url = new URL(process.env.PUBLIC_SITE_URL || 'https://arkaprokg.com');
 if (url.protocol !== 'https:' || url.href !== url.origin + '/')
   throw Error('PUBLIC_SITE_URL must be an HTTPS origin');
 export const origin = url.origin;

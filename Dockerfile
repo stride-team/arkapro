@@ -4,7 +4,7 @@ COPY src/ src/
 COPY dist/assets/ dist/assets/
 COPY check.mjs ./
 COPY review/check.test.mjs review/check.test.mjs
-ENV PUBLIC_SITE_URL=https://arkapro.stride.kg PREVIEW_MODE=true
+ENV PUBLIC_SITE_URL=https://arkaprokg.com PREVIEW_MODE=true
 RUN node src/build.mjs && node check.mjs && node --test review/check.test.mjs
 
 FROM nginx:stable-alpine

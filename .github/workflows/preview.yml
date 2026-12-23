@@ -18,7 +18,7 @@ jobs:
           node-version: 22
       - name: Validate the bilingual site
         env:
-          PUBLIC_SITE_URL: https://arkapro.stride.kg
+          PUBLIC_SITE_URL: https://arkaprokg.com
         run: |
           node src/build.mjs
           node check.mjs
@@ -30,7 +30,10 @@ jobs:
           docker build -t arkapro .
           docker run -d -p 127.0.0.1:8010:3000 --name preview arkapro
           url=http://127.0.0.1:8010
-          curl -fsS --retry 5 --retry-connrefused "$url/" | cmp dist/index.html -
+          curl -fsS --retry 5 --retry-connrefused -H 'Host: arkaprokg.com' "$url/" | cmp dist/index.html -
           curl -fsS "$url/ky/razmery/" | cmp dist/ky/razmery/index.html -
           curl -fsSI "$url/galereya/" | grep -i 'X-Robots-Tag: noindex'
           test "$(curl -s -o /dev/null -w '%{http_code}' "$url/unknown/")" = 404
+          curl -fsS -H 'Host: arkapro.stride.kg' "$url/" -o "$RUNNER_TEMP/retired-home"
+          test ! -s "$RUNNER_TEMP/retired-home"
+          test "$(curl -s -H 'Host: arkapro.stride.kg' -o /dev/null -w '%{http_code}' "$url/assets/site.css")" = 410
