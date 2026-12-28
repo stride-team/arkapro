@@ -8,6 +8,11 @@ function write(path, data) {
   writeFileSync(file, data.trim() + '\n');
 }
 const escape = (value) => value.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;');
+const bishkek = {
+  '@type': 'City',
+  name: 'Бишкек',
+  containedInPlace: { '@type': 'Country', name: 'Кыргызстан' },
+};
 const brand = {
   '@type': 'Organization',
   '@id': origin + '/#brand',
@@ -16,23 +21,35 @@ const brand = {
   logo: origin + '/assets/mark.svg',
   email: 'begmatov111@mail.ru',
   telephone: ['+996508832222', '+996774832222'],
+  areaServed: bishkek,
   sameAs: ['https://www.instagram.com/arkapro.kg/'],
 };
-const graphFor = ({ lang, name, path, meta }) => {
+const website = {
+  '@type': 'WebSite',
+  '@id': origin + '/#website',
+  url: origin + '/',
+  name: brand.name,
+  publisher: { '@id': brand['@id'] },
+};
+const graphFor = ({ lang, name, path, info, meta }) => {
+  const pageId = origin + path + '#page';
   const graph = [
     brand,
+    website,
     {
       '@type': 'WebPage',
-      '@id': origin + path + '#page',
+      '@id': pageId,
       url: origin + path,
       name: meta.title,
       description: meta.description,
       inLanguage: lang,
+      isPartOf: { '@id': website['@id'] },
       publisher: { '@id': brand['@id'] },
     },
   ];
   if (name !== 'home') {
-    const crumbs = ['home', ...(meta.service ? ['angary'] : []), name];
+    const section = meta.service ? 'angary' : info.published ? 'stati' : null;
+    const crumbs = section ? ['home', section, name] : ['home', name];
     graph.push({
       '@type': 'BreadcrumbList',
       itemListElement: crumbs.map((slug, index) => ({
@@ -48,9 +65,23 @@ const graphFor = ({ lang, name, path, meta }) => {
       '@type': 'Service',
       name: meta.service,
       provider: { '@id': brand['@id'] },
-      areaServed: 'KG',
+      areaServed: bishkek,
       description: meta.description,
       url: origin + path,
+    });
+  if (info.published)
+    graph.push({
+      '@type': 'Article',
+      '@id': origin + path + '#article',
+      mainEntityOfPage: { '@id': pageId },
+      headline: meta.title.replace(' | ARKA PRO', ''),
+      description: meta.description,
+      image: origin + '/assets/' + info.image,
+      inLanguage: lang,
+      datePublished: info.published,
+      dateModified: info.lastModified,
+      author: { '@id': brand['@id'] },
+      publisher: { '@id': brand['@id'] },
     });
   return JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replaceAll('<', '\\u003c');
 };
@@ -94,7 +125,7 @@ ${noindex ? '<meta name="robots" content="noindex, nofollow, noarchive">' : ''}
 <link rel="alternate" hreflang="ru" href="${origin + ru}">
 <link rel="alternate" hreflang="ky" href="${origin + ky}">
 <link rel="alternate" hreflang="x-default" href="${origin + ru}">
-<meta property="og:type" content="website">
+<meta property="og:type" content="${info.published ? 'article' : 'website'}">
 <meta property="og:site_name" content="ARKA PRO">
 <meta property="og:locale" content="${lang === 'ky' ? 'ky_KG' : 'ru_KG'}">
 <meta property="og:url" content="${origin + path}">
@@ -122,7 +153,7 @@ write(
   '/sitemap.xml',
   `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${routes.map(({ path }) => `  <url><loc>${origin + path}</loc></url>`).join('\n')}
+${routes.map(({ path, info }) => `  <url><loc>${origin + path}</loc><lastmod>${info.lastModified}</lastmod></url>`).join('\n')}
 </urlset>`,
 );
 write(

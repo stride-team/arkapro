@@ -92,8 +92,8 @@ export function cover(lang) {
         <svg viewBox="0 0 35 17" aria-hidden="true" width="34" height="17" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M1 15 10 4 19 15M14 9 21 2 33 15M20 15 26 8"/></svg>
         Кыргызстан
       </div>
-      <h1><span><b>${t('Бескаркасные', 'Каркассыз')}</b></span> <span><b>${t('ангары', 'ангарлар')}<span class="period" aria-hidden="true">.</span></b></span></h1>
-      <p>${t('Строим арочные ангары без внутренних колонн для бизнеса и спорта.', 'Бизнес жана спорт үчүн ички мамычалары жок аркалуу ангарларды курабыз.')}</p>
+      <h1><span><b>${t('Бескаркасные', '<span class="hero-city">Бишкектеги</span> каркассыз')}</b></span> <span><b>${t('ангары <span class="hero-city">в Бишкеке</span>', 'ангарлар')}<span class="period" aria-hidden="true">.</span></b></span></h1>
+      <p>${t('Строим арочные ангары без внутренних колонн для складов, производства и спорта.', 'Кампа, өндүрүш жана спорт үчүн ички мамычалары жок аркалуу ангарларды курабыз.')}</p>
       <div class="actions">
         <a class="btn main-action" href="${base}razmery/"><span>${t('Запросить расчёт', 'Эсептөөнү сурануу')}</span>${arrow('M5 19 19 5M5 5H19V19')}</a>
         <a href="#arch" class="how" aria-label="${t('Как устроен ангар, посмотреть 3D-модель', 'Ангардын түзүлүшү, 3D моделин көрүү')}">${arrow('M2.5 7 12 2l9.5 5v10L12 22l-9.5-5zM2.5 7 12 12l9.5-5M12 12v10M7 4.7l9.5 5.1')}${t('3D-модель', '3D модель')}</a>

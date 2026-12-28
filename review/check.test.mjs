@@ -4,7 +4,7 @@ import { check, loadPages } from '../check.mjs';
 
 test('all pages and assets are connected', () => {
   const result = check(loadPages());
-  assert.equal(result.routes, 26);
+  assert.equal(result.routes, 32);
   assert.ok(result.links > 500 && result.assets >= 24);
 });
 for (const [condition, from, to] of [

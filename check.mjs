@@ -12,13 +12,13 @@ const text = (value) =>
     .replace(/\s+/g, ' ')
     .trim();
 export function check(pages) {
-  assert.equal(pages.size, 26);
+  assert.equal(pages.size, routes.length);
   const titles = new Set(),
     descriptions = new Set(),
     assets = new Set();
   let links = 0;
   const sitemap = readFileSync('dist/sitemap.xml', 'utf8');
-  assert.equal((sitemap.match(/<loc>/g) || []).length, 26);
+  assert.equal((sitemap.match(/<loc>/g) || []).length, routes.length);
   assert.equal(readFileSync('dist/robots.txt', 'utf8').includes('Disallow: /'), noindex);
   for (const { lang, name, path, meta, info } of routes) {
     const html = pages.get(path);
@@ -27,14 +27,15 @@ export function check(pages) {
     requireText(`<html lang="${lang}">`);
     requireText(`<link rel="canonical" href="${origin + path}">`);
     assert.equal(html.includes('name="robots" content="noindex'), noindex);
-    assert.ok(sitemap.includes(`<loc>${origin + path}</loc>`), path);
+    assert.match(info.lastModified, /^\d{4}-\d{2}-\d{2}$/, path + ' last modified date');
+    assert.ok(sitemap.includes(`<loc>${origin + path}</loc><lastmod>${info.lastModified}</lastmod>`), path);
     for (const locale of ['ru', 'ky', 'x-default'])
       requireText(`hreflang="${locale}" href="${origin + pathFor(locale, name)}"`);
     requireText(`href="${pathFor(lang === 'ru' ? 'ky' : 'ru', name)}" hreflang=`);
     const heads = html.match(/<h1\b[^>]*>[\s\S]*?<\/h1>/g) || [];
     assert.equal(heads.length, 1, path + ' H1');
     if (name === 'home')
-      assert.equal(text(heads[0]), lang === 'ru' ? 'Бескаркасные ангары.' : 'Каркассыз ангарлар.');
+      assert.equal(text(heads[0]), lang === 'ru' ? 'Бескаркасные ангары в Бишкеке.' : 'Бишкектеги каркассыз ангарлар.');
     if (name === 'galereya') assert.equal(text(heads[0]), 'Портфолио');
     const title = html.match(/<title>([^<]+)<\/title>/)?.[1];
     const description = html.match(/name="description" content="([^"]+)"/)?.[1];
@@ -49,6 +50,13 @@ export function check(pages) {
     if (meta.service) {
       requireText(`href="${pathFor(lang, 'razmery')}?type=${info.id}"`);
       assert.ok(graph.some((node) => node['@type'] === 'Service' && node.name === meta.service));
+    }
+    if (info.published) {
+      const article = graph.find((node) => node['@type'] === 'Article');
+      assert.equal(article?.headline, text(heads[0]), path + ' article headline');
+      assert.equal(article?.datePublished, info.published, path + ' article publication date');
+      requireText(`<time datetime="${info.published}">`);
+      requireText(`href="${pathFor(lang, 'stati')}"`);
     }
     const ids = Array.from(html.matchAll(/\sid="([^"]+)"/g), (m) => m[1]);
     assert.equal(ids.length, new Set(ids).size, path + ' duplicate ID');

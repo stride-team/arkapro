@@ -141,6 +141,10 @@
   font-weight: inherit;
   white-space: nowrap;
 }
+.hero .hero-city {
+  font-size: 0.56em;
+  letter-spacing: -0.025em;
+}
 .hero .period {
   width: 0.177em;
   height: 0.177em;
@@ -663,6 +667,13 @@
   }
   .hero h1 {
     font-size: 14.48vw;
+  }
+  :lang(ky) .hero .region {
+    display: none;
+  }
+  :lang(ky) .hero-city {
+    display: block;
+    margin-bottom: 0.34em;
   }
   .hero-copy p {
     margin: clamp(15px, 2.3svh, 24px) 0;
