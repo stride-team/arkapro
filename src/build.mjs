@@ -1,3 +1,4 @@
+﻿import { floatingContacts } from './floating-contacts.mjs';
 import { cover } from './cover.mjs';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { pages, routes, pathFor, noindex, origin } from './site.mjs';
@@ -110,6 +111,7 @@ function render(page) {
     `href="${path}" class="u-link"`,
     `href="${path}" aria-current="page" class="u-link"`,
   );
+  body += floatingContacts(lang);
   const title = escape(meta.title),
     description = escape(meta.description);
   return `<!doctype html>
@@ -136,6 +138,8 @@ ${noindex ? '<meta name="robots" content="noindex, nofollow, noarchive">' : ''}
 <link rel="preload" href="/assets/fonts/golostext.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/oswald.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/floating-contacts.css">
+<script defer src="/assets/floating-contacts.js"></script>
 ${name === 'home' ? '<link rel="stylesheet" href="/assets/cover.css">' : ''}
 ${size ? '<link rel="stylesheet" href="/assets/selector.css">' : ''}
 <script type="application/ld+json">${graphFor(page)}</script>
@@ -148,6 +152,7 @@ ${body}
 </body>
 </html>`;
 }
+for (const file of ['floating-contacts.css', 'floating-contacts.js']) write('/assets/' + file, readFileSync(new URL(file, import.meta.url), 'utf8'));
 for (const page of routes) write(page.path + 'index.html', render(page));
 write(
   '/sitemap.xml',
@@ -161,3 +166,4 @@ write(
   noindex ? 'User-agent: *\nDisallow: /' : `User-agent: *\nAllow: /\nSitemap: ${origin}/sitemap.xml`,
 );
 console.log('Built', routes.length, 'pages for', origin, noindex ? '(preview, noindex)' : '(indexable)');
+
