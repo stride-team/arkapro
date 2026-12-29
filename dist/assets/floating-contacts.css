@@ -63,3 +63,10 @@
 @media (prefers-reduced-motion: reduce) {
   .floating-socials * { transition: none !important; }
 }
+
+
+.floating-socials .fs-instagram {
+  background: radial-gradient(circle at 25% 110%,#ffd76a 0%,#ff9c34 24%,#f52c55 48%,#ce1687 68%,#753cce 100%);
+  color: white;
+}
+.floating-socials .fs-instagram svg { padding: 10px; }
