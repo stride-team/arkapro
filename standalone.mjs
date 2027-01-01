@@ -93,7 +93,9 @@ function preview(pages, assets) {
       "default-src 'none'; style-src blob: 'unsafe-inline'; script-src blob: 'unsafe-inline'; img-src blob: data:; font-src blob:; form-action 'none'; base-uri 'none'";
     const args = JSON.stringify([path, address.search, address.hash]).replaceAll('<', '\\u003c');
     const setup = `<meta http-equiv="Content-Security-Policy" content="${policy}"><script>(${bridge})(...${args})<\/script>`;
-    frame.srcdoc = materialize(pages[path]).replace('<head>', () => '<head>' + setup);
+    // Keep the external link available without loading the remote tool in the offline preview.
+    const page = pages[path].replace(/<iframe class="constructor-frame"[^>]*><\/iframe>/, '');
+    frame.srcdoc = materialize(page).replace('<head>', () => '<head>' + setup);
   }
   addEventListener('hashchange', render);
   render();

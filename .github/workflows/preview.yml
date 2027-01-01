@@ -45,6 +45,11 @@ jobs:
           fi
           curl -fsS "$url/robots.txt" | grep -Fx 'Sitemap: https://arkaprokg.com/sitemap.xml'
           curl -fsS "$url/sitemap.xml" | cmp dist/sitemap.xml -
+          for path in /konstruktor/ /ky/konstruktor/; do
+            curl -fsSI "$url$path" | grep -Fi 'frame-src https://qr-code-zz.vercel.app/hangar/'
+            curl -fsS "$url$path" | grep -F 'src="https://qr-code-zz.vercel.app/hangar/"' > /dev/null
+          done
+          curl -fsSI "$url/" | grep -Fi "frame-src 'none'"
           test "$(curl -s -o /dev/null -w '%{http_code}' "$url/unknown/")" = 404
           curl -fsS -H 'Host: arkapro.stride.kg' "$url/" -D "$RUNNER_TEMP/retired-headers" -o "$RUNNER_TEMP/retired-home"
           grep -qi '^X-Robots-Tag:.*noindex' "$RUNNER_TEMP/retired-headers"

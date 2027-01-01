@@ -11,6 +11,7 @@ url = Path(environ.get("STANDALONE_FILE","ARKA-PRO.html")).resolve().as_uri()+"#
 out = Path("review/results")/("offline" if offline else urlsplit(source).hostname)
 out.mkdir(parents=True,exist_ok=True)
 routes = json.loads(Path("src/routes.json").read_text(encoding="utf-8"))
+constructor_url = "https://qr-code-zz.vercel.app/hangar/"
 errors=[]
 summary=[]
 def capture(label):
@@ -40,7 +41,8 @@ def draft(root):
     return text
 def check_event(r):
     if r.url.startswith('http') and (offline or urlsplit(r.url).netloc!=urlsplit(source).netloc):
-        errors.append('outbound '+r.url.split('?')[0])
+        if offline or r.url != constructor_url or not r.is_navigation_request():
+            errors.append('outbound '+r.url.split('?')[0])
     if r.method!='GET': errors.append('method '+r.method)
 def check_title(root,width):
     for text in root.locator(".hero h1 b").all():
@@ -55,6 +57,8 @@ def swipe(page,start,end,y):
 with sync_playwright() as p:
     browser=p.chromium.launch(headless=True,channel='chrome')
     ctx=browser.new_context(offline=offline,has_touch=True, reduced_motion='reduce', locale='ru-RU')
+    if not offline:
+        ctx.route(constructor_url, lambda route: route.fulfill(content_type='text/html', body='<html lang="ru"><title>Конструктор</title></html>'))
     page=ctx.new_page()
     page.set_default_timeout(6500)
     page.on('pageerror',lambda e:errors.append(str(e)))
